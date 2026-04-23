@@ -1,0 +1,163 @@
+{% extends "bib/base.html" %}
+{% block content %}
+
+<h2>📦 Emprunts</h2>
+
+<!-- ERROR BOX -->
+<div id="errorBox" style="color:red;"></div>
+
+<!-- CREATE FORM -->
+<div class="card">
+    <h3>➕ Créer Emprunt</h3>
+    <select id="livre_id"></select>
+    <input id="nom_utilisateur" placeholder="Nom utilisateur">
+    <input id="date_retour_prevue" type="date">
+
+    <button onclick="createEmprunt()">📦 Emprunter</button>
+</div>
+
+<!-- LIST -->
+<div id="emprunts"></div>
+
+<script>
+
+// =====================
+// SHOW ERROR FUNCTION
+// =====================
+function showError(msg) {
+    document.getElementById("errorBox").innerText = "❌ " + msg;
+}
+
+// =====================
+// LOAD EMPRENTS
+// =====================
+async function loadEmprunts() {
+    try {
+        let res = await fetch('/api/emprunts/');
+        let data = await res.json();
+
+        console.log("EMPRUNTS DATA:", data);
+
+        let html = "";
+
+        data.forEach(e => {
+            html += `
+                <div class="card">
+                    <b>📘 ${e.livre_titre}</b><br>
+                    👨‍🎓 ${e.auteur}<br>
+                    👤 ${e.nom_utilisateur}<br>
+                    📅 Emprunt: ${e.date_emprunt}<br>
+                    🔄 Retourné: ${e.retourne}
+
+                    <br><br>
+
+                    <button onclick="returnEmprunt(${e.id})">✔ Retourner</button>
+                    <button onclick="deleteEmprunt(${e.id})">🗑 Delete</button>
+                </div>
+            `;
+        });
+
+        document.getElementById("emprunts").innerHTML = html;
+        showError("");
+
+    } catch (err) {
+        console.error(err);
+        showError("Erreur chargement emprunts");
+    }
+}
+
+// =====================
+// CREATE EMPRENT
+// =====================
+async function createEmprunt() {
+    try {
+        let payload = {
+            livre_id: document.getElementById("livre_id").value,
+            nom_utilisateur: document.getElementById("nom_utilisateur").value,
+            date_retour_prevue: document.getElementById("date_retour_prevue").value
+        };
+
+        console.log("SEND:", payload);
+
+        let res = await fetch('/api/emprunts/creer/', {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload)
+        });
+
+        let data = await res.json();
+        console.log("RESPONSE:", data);
+
+        if (!res.ok) {
+            showError(data.erreur || "Erreur création emprunt");
+            return;
+        }
+
+        loadEmprunts();
+
+    } catch (err) {
+        console.error(err);
+        showError("Erreur réseau création emprunt");
+    }
+}
+
+// =====================
+// RETURN EMPRENT
+// =====================
+async function returnEmprunt(id) {
+    try {
+        let res = await fetch(`/api/emprunts/${id}/retourner/`, {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                date_retour_effective: new Date().toISOString().split("T")[0]
+            })
+        });
+
+        let data = await res.json();
+        console.log(data);
+
+        loadEmprunts();
+
+    } catch (err) {
+        showError("Erreur retour emprunt");
+    }
+}
+
+// =====================
+// DELETE EMPRENT
+// =====================
+async function deleteEmprunt(id) {
+    try {
+        await fetch(`/api/emprunts/${id}/supprimer/`, {
+            method: "DELETE"
+        });
+
+        loadEmprunts();
+
+    } catch (err) {
+        showError("Erreur suppression emprunt");
+    }
+}
+
+loadEmprunts();
+async function loadBooksDropdown() {
+    let res = await fetch('/api/livres/');
+    let data = await res.json();
+
+    let html = "";
+
+    data.forEach(b => {
+        html += `<option value="${b.id}">
+            ${b.titre} (ID: ${b.id})
+        </option>`;
+    });
+
+    document.getElementById("livre_id").innerHTML = html;
+}
+
+loadBooksDropdown();
+
+</script>
+
+{% endblock %}

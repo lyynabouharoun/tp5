@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bibliothèque Numérique</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Bibliothèque Numérique</h1>
+</header>
+
+<nav>
+    <a href="/">🏠 Home</a>
+    <a href="/auteurs-page/">👨‍🎓 Auteurs</a>
+    <a href="/livres-page/">📖 Livres</a>
+    <a href="/emprunts-page/">📦 Emprunts</a>
+</nav>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <p>TP Django - API + Frontend</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends "bib/base.html" %}
+
+{% block content %}
+
+<h2>📖 Détails du livre</h2>
+
+<div id="book"></div>
+
+<script>
+const id = window.location.pathname.split("/").filter(x => x).pop();
+
+async function loadBook() {
+    let res = await fetch(`/api/livres/${id}/`);
+    let data = await res.json();
+
+    document.getElementById("book").innerHTML = `
+        <div class="card">
+            <h3>📘 ${data.titre}</h3>
+            <p><b>📅 Date:</b> ${data.date_publication}</p>
+            <p><b>👨‍🎓 Auteur:</b> ${data.auteur_nom}</p>
+            <p><b>🆔 Auteur ID:</b> ${data.auteur_id}</p>
+            <p><b>📝 Résumé:</b> ${data.resume}</p>
+        </div>
+    `;
+}
+
+loadBook();
+</script>
+
+{% endblock %}

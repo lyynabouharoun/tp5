@@ -1,0 +1,72 @@
+{% extends "bib/base.html" %}
+{% block content %}
+
+<h2>📖 Livres</h2>
+
+<!-- FORM -->
+<div class="card">
+    <h3>➕ Ajouter Livre</h3>
+
+    <input id="titre" placeholder="Titre">
+    <input id="date_publication" type="date">
+    <input id="auteur_id" placeholder="Auteur ID">
+
+    <button class="btn-add" onclick="addLivre()">Ajouter</button>
+</div>
+
+<!-- LIST -->
+<div id="livres"></div>
+
+<script>
+async function loadLivres() {
+    let res = await fetch('/api/livres/');
+    let data = await res.json();
+
+    let html = "";
+
+    data.forEach(l => {
+        html += `
+            <div class="card">
+                <b>📘 ${l.titre}</b><br>
+                📅 ${l.date_publication}<br>
+
+                <a href="/livres-page/${l.id}/">
+                    <button>Voir détails</button>
+                </a>
+
+                <button class="btn-delete" onclick="deleteLivre(${l.id})">
+                    Delete
+                </button>
+            </div>
+        `;
+    });
+
+    document.getElementById("livres").innerHTML = html;
+}
+
+loadLivres();
+
+async function addLivre() {
+    await fetch('/api/livres/', {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            titre: titre.value,
+            date_publication: date_publication.value,
+            auteur_id: auteur_id.value
+        })
+    });
+
+    loadLivres();
+}
+
+async function deleteLivre(id) {
+    await fetch(`/api/livres/${id}/`, {
+        method: "DELETE"
+    });
+
+    loadLivres();
+}
+</script>
+
+{% endblock %}

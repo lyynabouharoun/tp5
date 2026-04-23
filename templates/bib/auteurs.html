@@ -1,0 +1,61 @@
+{% extends "bib/base.html" %}
+{% block content %}
+
+<h2>👨‍🎓 Auteurs</h2>
+
+<div class="card">
+    <h3>Ajouter Auteur</h3>
+    <input id="nom" placeholder="Nom">
+    <input id="prenom" placeholder="Prénom">
+    <input id="date_naissance" type="date">
+    <button class="btn-add" onclick="addAuteur()">Ajouter</button>
+</div>
+
+<div id="auteurs"></div>
+
+<script>
+async function loadAuteurs() {
+    let res = await fetch('/api/auteurs/');
+    let data = await res.json();
+
+    let html = "";
+    data.forEach(a => {
+        html += `
+            <div class="card">
+                <b>${a.nom} ${a.prenom}</b><br>
+                📅 ${a.date_naissance}
+                <br>
+                <button class="btn-delete" onclick="deleteAuteur(${a.id})">Delete</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("auteurs").innerHTML = html;
+}
+
+loadAuteurs();
+
+async function addAuteur() {
+    await fetch('/api/auteurs/creer/', {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            nom: nom.value,
+            prenom: prenom.value,
+            date_naissance: date_naissance.value
+        })
+    });
+
+    loadAuteurs();
+}
+
+async function deleteAuteur(id) {
+    await fetch(`/api/auteurs/${id}/supprimer/`, {
+        method: "DELETE"
+    });
+
+    loadAuteurs();
+}
+</script>
+
+{% endblock %}
